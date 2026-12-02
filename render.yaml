@@ -4,6 +4,7 @@ services:
     name: groundwork-api
     runtime: docker
     plan: starter          # 512 MB RAM; local embedding models use ~400 MB
+    region: frankfurt      # same region as the Neon database
     dockerfilePath: services/api/Dockerfile
     dockerContext: .
     healthCheckPath: /health
