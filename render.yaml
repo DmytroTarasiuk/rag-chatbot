@@ -1,0 +1,27 @@
+# Render Blueprint for the API (Docker). Database: Neon Postgres (set DATABASE_URL).
+services:
+  - type: web
+    name: groundwork-api
+    runtime: docker
+    plan: starter          # 512 MB RAM; local embedding models use ~400 MB
+    dockerfilePath: services/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false        # Neon connection string, with ?sslmode=require
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DEMO_ADMIN_TOKEN
+        generateValue: true
+      - key: LLM_MODEL
+        value: claude-opus-5-5
+      - key: DAILY_BUDGET_USD
+        value: "2.0"
+      - key: CORS_ORIGINS
+        sync: false        # e.g. https://your-app.vercel.app (the widget on other sites needs "*")
+      - key: EMBED_PROVIDER
+        value: local
+      - key: RERANK_PROVIDER
+        value: local

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env: { POSTGRES_USER: rag, POSTGRES_PASSWORD: rag, POSTGRES_DB: rag }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rag" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://rag:rag@localhost:5432/rag
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: ruff check . ../../evals
+      - run: pytest -q tests
+      - name: Seed demo knowledge base
+        run: python -m scripts.seed_demo --data ../../demo-data/quillmate
+      - name: Retrieval evals (free, no LLM calls)
+        run: python ../../evals/run.py
+      - name: Fail if retrieval quality regresses
+        run: |
+          python - <<'PY'
+          import json, glob
+          r = json.load(open(sorted(glob.glob("../../evals/results/*.json"))[-1]))
+          prod = r["retrieval"]["Hybrid + reranker (production)"]
+          assert prod["hit@3"] >= 0.95, f"hit@3 regressed: {prod['hit@3']:.2f}"
+          assert r["gate"]["current"]["out_of_scope_blocked"] >= 0.8, "grounding gate regressed"
+          print("Retrieval quality OK:", prod)
+          PY
+      - run: cat ../../evals/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+        working-directory: apps/widget
+      - run: npx tsc -p . && npm run build
+        working-directory: apps/widget
+      - run: npm ci && npm run lint && npm run build
+        working-directory: apps/web
