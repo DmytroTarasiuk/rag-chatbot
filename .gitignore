@@ -9,3 +9,5 @@ dist/
 .DS_Store
 evals/results/*.json
 apps/web/public/widget.js
+.env.*
+!.env.example
