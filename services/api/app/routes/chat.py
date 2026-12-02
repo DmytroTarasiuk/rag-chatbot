@@ -93,6 +93,12 @@ async def chat(req: ChatRequest, request: Request):
                     else "You're welcome! Anything else I can help with?"
                 )
                 yield sse("token", {"text": answer.text})
+            elif generation.wants_human(question):
+                # Explicit request for a person: hand off directly, no retrieval or LLM call needed.
+                grounded = False
+                answer.handoff = True
+                answer.text = generation.HANDOFF_TEXT
+                yield sse("token", {"text": answer.text})
             else:
                 search_query = await generation.rewrite_query(question, history, answer.usage)
                 chunks = await retrieve(ws["id"], search_query)

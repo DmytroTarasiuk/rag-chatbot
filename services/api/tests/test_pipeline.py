@@ -77,3 +77,24 @@ def test_small_talk_detection():
 async def test_ssrf_guard_blocks_internal_urls(url):
     with pytest.raises(BlockedURLError):
         await assert_public_url(url)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("I want to talk to a real person about my billing please", True),
+    ("Can I speak to someone from sales?", True),
+    ("connect me with a human", True),
+    ("How do I add a team member?", False),
+    ("How do I connect Slack to my team channel?", False),
+    ("How do I contact support?", False),
+    ("How many users can I have on Pro?", False),
+])
+def test_wants_human(text, expected):
+    from app.rag.generation import wants_human
+
+    assert wants_human(text) is expected
+
+
+def test_history_citations_are_stripped():
+    from app.rag.generation import strip_citations
+
+    assert strip_citations("Pro is $29 [1]. Trial is 14 days [4][2].") == "Pro is $29. Trial is 14 days."

@@ -8,14 +8,14 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql://rag:rag@localhost:5432/rag"
 
-    # Generation (Anthropic). Opus 5.5 by default; set LLM_MODEL=claude-haiku-5-5 for a ~40x cheaper demo.
+    # Generation (Anthropic). Haiku 5.5 keeps the public demo cheap; LLM_MODEL=claude-opus-5-5 for the best quality.
     anthropic_api_key: str | None = None
-    llm_model: str = "claude-opus-5-5"
+    llm_model: str = "claude-haiku-5-5"
     llm_effort: str = "low"
     llm_max_tokens: int = 2048
     # USD per 1M tokens, used for cost tracking and the daily spend cap.
-    llm_price_in: float = 4.0
-    llm_price_out: float = 20.0
+    llm_price_in: float = 0.1
+    llm_price_out: float = 0.5
 
     # Embeddings + reranking: "local" (fastembed, no key) or "voyage" (Voyage AI API).
     embed_provider: str = "local"

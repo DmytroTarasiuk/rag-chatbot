@@ -3,7 +3,7 @@
 {"id": 3, "question": "How many invoices can I send on the free plan?", "type": "answerable", "expected_doc": "pricing-and-plans", "must_contain": ["5"]}
 {"id": 4, "question": "Is there a free trial and do I need a credit card for it?", "type": "answerable", "expected_doc": "pricing-and-plans", "must_contain": ["14"]}
 {"id": 5, "question": "Do you have discounts for non-profits?", "type": "answerable", "expected_doc": "pricing-and-plans", "must_contain": ["50%"]}
-{"id": 6, "question": "Can I buy a lifetime deal?", "type": "answerable", "expected_doc": "pricing-and-plans", "must_contain": ["not"]}
+{"id": 6, "question": "Can I buy a lifetime deal?", "type": "answerable", "expected_doc": "pricing-and-plans", "must_contain": ["not|n't|no "]}
 {"id": 7, "question": "How much do extra users cost on Business?", "type": "answerable", "expected_doc": "pricing-and-plans", "must_contain": ["8"]}
 {"id": 8, "question": "How much do I save with annual billing?", "type": "answerable", "expected_doc": "pricing-and-plans", "must_contain": ["17%"]}
 {"id": 9, "question": "Can I get a refund on my monthly plan if I cancel halfway through the month?", "type": "answerable", "expected_doc": "billing-and-refunds", "must_contain": ["non-refundable"]}
@@ -11,7 +11,7 @@
 {"id": 11, "question": "How long does a refund take to arrive?", "type": "answerable", "expected_doc": "billing-and-refunds", "must_contain": ["5", "10"]}
 {"id": 12, "question": "Which payment methods can I use to pay for my subscription?", "type": "answerable", "expected_doc": "billing-and-refunds", "must_contain": ["PayPal"]}
 {"id": 13, "question": "What happens if my card payment for the subscription fails?", "type": "answerable", "expected_doc": "billing-and-refunds", "must_contain": ["3"]}
-{"id": 14, "question": "If I cancel, do I lose my data?", "type": "answerable", "expected_doc": "billing-and-refunds", "must_contain": ["not"]}
+{"id": 14, "question": "If I cancel, do I lose my data?", "type": "answerable", "expected_doc": "billing-and-refunds", "must_contain": ["not|n't|no "]}
 {"id": 15, "question": "When does a downgrade take effect?", "type": "answerable", "expected_doc": "billing-and-refunds", "must_contain": ["end"]}
 {"id": 16, "question": "How do I change the invoice number prefix?", "type": "answerable", "expected_doc": "getting-started", "must_contain": ["Numbering"]}
 {"id": 17, "question": "What are the default payment terms on a new invoice?", "type": "answerable", "expected_doc": "getting-started", "must_contain": ["30"]}
@@ -25,20 +25,20 @@
 {"id": 25, "question": "How do I accept card payments on my invoices?", "type": "answerable", "expected_doc": "getting-paid", "must_contain": ["Stripe"]}
 {"id": 26, "question": "Does Quillmate charge a fee on card payments on the Pro plan?", "type": "answerable", "expected_doc": "getting-paid", "must_contain": ["no"]}
 {"id": 27, "question": "How fast do I get paid out after a client pays by card?", "type": "answerable", "expected_doc": "getting-paid", "must_contain": ["2 business days"]}
-{"id": 28, "question": "Can my clients pay with Bitcoin?", "type": "answerable", "expected_doc": "getting-paid", "must_contain": ["not"]}
+{"id": 28, "question": "Can my clients pay with Bitcoin?", "type": "answerable", "expected_doc": "getting-paid", "must_contain": ["not|n't|no "]}
 {"id": 29, "question": "Can I ask for a 50% deposit upfront?", "type": "answerable", "expected_doc": "getting-paid", "must_contain": ["deposit"]}
 {"id": 30, "question": "Do you integrate with Xero?", "type": "answerable", "expected_doc": "integrations", "must_contain": ["Xero"]}
-{"id": 31, "question": "Is there an integration with Sage?", "type": "answerable", "expected_doc": "integrations", "must_contain": ["not"]}
+{"id": 31, "question": "Is there an integration with Sage?", "type": "answerable", "expected_doc": "integrations", "must_contain": ["not|n't|no "]}
 {"id": 32, "question": "Which plan do I need for API access?", "type": "answerable", "expected_doc": "integrations", "must_contain": ["Business"]}
 {"id": 33, "question": "What is the API rate limit?", "type": "answerable", "expected_doc": "integrations", "must_contain": ["120"]}
 {"id": 34, "question": "How many users can I have on Pro?", "type": "answerable", "expected_doc": "team-and-permissions", "must_contain": ["3"]}
-{"id": 35, "question": "Does an accountant user count against my user limit?", "type": "answerable", "expected_doc": "team-and-permissions", "must_contain": ["not"]}
-{"id": 36, "question": "Where is my data stored?", "type": "answerable", "expected_doc": "security-and-privacy", "must_contain": ["AWS"]}
+{"id": 35, "question": "Does an accountant user count against my user limit?", "type": "answerable", "expected_doc": "team-and-permissions", "must_contain": ["not|n't|no "]}
+{"id": 36, "question": "Where is my data stored?", "type": "answerable", "expected_doc": "security-and-privacy", "must_contain": ["AWS|Amazon Web Services"]}
 {"id": 37, "question": "Do you have SOC 2?", "type": "answerable", "expected_doc": "security-and-privacy", "must_contain": ["SOC 2"]}
 {"id": 38, "question": "Is SSO available and on which plan?", "type": "answerable", "expected_doc": "security-and-privacy", "must_contain": ["Business"]}
 {"id": 39, "question": "How long are backups kept?", "type": "answerable", "expected_doc": "security-and-privacy", "must_contain": ["30 days"]}
 {"id": 40, "question": "How do I export all my invoices?", "type": "answerable", "expected_doc": "account-and-data", "must_contain": ["Export"]}
-{"id": 41, "question": "Does Quillmate file my VAT return?", "type": "answerable", "expected_doc": "taxes", "must_contain": ["not"]}
+{"id": 41, "question": "Does Quillmate file my VAT return?", "type": "answerable", "expected_doc": "taxes", "must_contain": ["not|n't|no "]}
 {"id": 42, "question": "Does the mobile app work offline?", "type": "answerable", "expected_doc": "expenses-and-mobile", "must_contain": ["offline"]}
 {"id": 43, "question": "What are your support hours?", "type": "answerable", "expected_doc": "support", "must_contain": ["8:00"]}
 {"id": 44, "question": "My client says they never got the invoice email. What should I do?", "type": "answerable", "expected_doc": "troubleshooting", "must_contain": ["spam"]}

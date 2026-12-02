@@ -16,7 +16,11 @@ services:
       - key: DEMO_ADMIN_TOKEN
         generateValue: true
       - key: LLM_MODEL
-        value: claude-opus-5-5
+        value: claude-haiku-5-5
+      - key: LLM_PRICE_IN
+        value: "0.1"
+      - key: LLM_PRICE_OUT
+        value: "0.5"
       - key: DAILY_BUDGET_USD
         value: "2.0"
       - key: CORS_ORIGINS

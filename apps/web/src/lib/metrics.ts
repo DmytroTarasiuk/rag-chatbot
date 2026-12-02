@@ -7,7 +7,14 @@ export const metrics = {
     { pipeline: "Hybrid + reranker (used)", hit1: 0.98, hit3: 1.0, mrr: 0.99 },
   ],
   gate: { threshold: 0.2, answerablePassed: 0.95, offTopicBlocked: 0.83 },
-  endToEnd: null as null | {
+  endToEnd: {
+    answerAccuracy: 0.95,
+    citationRate: 0.95,
+    refusalAccuracy: 1.0,
+    p50LatencyS: 1.3,
+    costPerAnswer: 0.0001,
+    model: "claude-haiku-5-5",
+  } as null | {
     answerAccuracy: number;
     citationRate: number;
     refusalAccuracy: number;
