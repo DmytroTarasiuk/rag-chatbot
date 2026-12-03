@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Chat from "@/components/Chat";
-import { DEMO_BOT_KEY, GITHUB_URL, UPWORK_URL } from "@/lib/api";
+import { DEMO_BOT_KEY, GITHUB_URL } from "@/lib/api";
 import { metrics } from "@/lib/metrics";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -135,11 +135,6 @@ export default function Home() {
         </p>
         <div className="mt-6 flex justify-center gap-3 text-sm">
           <Link href="/console" className="rounded-xl bg-gray-900 px-5 py-3 font-medium text-white hover:bg-gray-700">Open the sandbox</Link>
-          {UPWORK_URL && (
-            <a href={UPWORK_URL} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-gray-300 bg-white px-5 py-3 font-medium hover:bg-gray-50">
-              Hire me on Upwork
-            </a>
-          )}
         </div>
       </section>
 

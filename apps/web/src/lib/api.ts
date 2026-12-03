@@ -1,7 +1,6 @@
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 export const DEMO_BOT_KEY = process.env.NEXT_PUBLIC_DEMO_BOT_KEY ?? "demo-quillmate";
 export const GITHUB_URL = process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com/DmytroTarasiuk/rag-chatbot";
-export const UPWORK_URL = process.env.NEXT_PUBLIC_UPWORK_URL ?? "";
 
 export type Citation = {
   n: number;
