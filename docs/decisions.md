@@ -49,7 +49,16 @@ filter holds back any text that could be the beginning of the marker, so users n
 ## 8. Abuse and cost controls for a public demo
 - Per-IP sliding-window rate limits (chat, sandbox creation, leads).
 - A global daily LLM budget, enforced from the stored per-message cost.
-- Sandboxes expire after 24 h and are deleted (with cascades) by a background task; 10 documents, 10 MB per file.
+- Sandboxes expire after 24 h and are deleted (with cascades) whenever a new sandbox is created, so no scheduler is needed;
+  10 documents, 4 MB per file (Vercel Functions cap request bodies at 4.5 MB).
 - The crawler accepts only public http(s) URLs and re-checks every redirect hop against private, loopback and link-local
   addresses (SSRF protection).
 - Retrieved text is wrapped in tags and treated as data, not instructions, in the system prompt.
+
+## 9. Serverless-friendly by design
+**Decision:** the API runs as a single Python function on Vercel (Fluid compute, region `fra1` next to Neon).
+Ingestion runs inside the upload/crawl request instead of after the response, because serverless platforms don't guarantee
+work after a response is sent; the DB pool opens in the lifespan hook, with a lazy fallback on first request.
+**Trade-off:** in-memory rate limits are per instance, so they're a speed bump rather than a hard limit; the daily spend cap
+in Postgres is the real cost guard. Local models are downloaded to `/tmp` on a cold start, which makes the first request
+after an idle period slower.

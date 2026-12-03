@@ -6,7 +6,7 @@ import time
 
 import anthropic
 import httpx
-from fastapi import APIRouter, BackgroundTasks, Request
+from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, EmailStr, Field
 
@@ -177,14 +177,14 @@ class LeadRequest(BaseModel):
 
 async def _post_webhook(url: str, payload: dict) -> None:
     try:
-        async with httpx.AsyncClient(timeout=10) as client:
+        async with httpx.AsyncClient(timeout=5) as client:
             await client.post(url, json=payload)
     except httpx.HTTPError as e:
         log.warning("lead webhook failed: %s", e)
 
 
 @router.post("/leads")
-async def create_lead(req: LeadRequest, request: Request, background: BackgroundTasks):
+async def create_lead(req: LeadRequest, request: Request):
     limiter.check(f"lead:{client_ip(request)}", 5, 3600)
     ws = await workspace_by_bot_key(req.bot_key)
     async with pool().connection() as conn:
@@ -202,7 +202,7 @@ async def create_lead(req: LeadRequest, request: Request, background: Background
         )
     webhook = (ws["settings"] or {}).get("lead_webhook_url") or get_settings().lead_webhook_url
     if webhook:
-        background.add_task(_post_webhook, webhook, {
+        await _post_webhook(webhook, {
             "workspace": ws["name"], "name": req.name, "email": req.email,
             "message": req.message, "conversation_id": req.conversation_id,
         })

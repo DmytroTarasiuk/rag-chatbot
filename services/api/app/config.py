@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     cors_origins: str = "*"
     daily_budget_usd: float = 2.0
     rate_limit_per_minute: int = 12
-    max_upload_mb: int = 10
+    max_upload_mb: int = 4  # Vercel Functions cap request bodies at 4.5 MB
     max_docs_per_sandbox: int = 10
     max_crawl_pages: int = 15
     sandbox_ttl_hours: int = 24

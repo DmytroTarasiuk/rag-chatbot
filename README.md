@@ -93,7 +93,7 @@ flowchart LR
 
 Python 3.13 · FastAPI · PostgreSQL 17 + pgvector · psycopg 3 · Anthropic SDK (Claude) · fastembed (bge-small, MiniLM
 cross-encoder) / Voyage AI · Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · esbuild · Docker · GitHub Actions ·
-Vercel + Render + Neon
+Vercel + Neon
 
 ## Run it locally
 
@@ -114,15 +114,18 @@ docker compose run --rm -v ./evals:/app/evals api python evals/run.py          #
 docker compose run --rm -v ./evals:/app/evals api python evals/run.py --full   # + Claude answers (<1 cent on Haiku)
 ```
 
-## Deploy (about $7/month)
+## Deploy ($0/month + Claude usage)
 
-| Part | Where | Notes |
+Two Vercel projects from this one repo, plus Neon:
+
+| Part | Where | Settings |
 |---|---|---|
-| Database | Neon (free tier) | `CREATE EXTENSION vector` runs automatically on startup |
-| API | Render Starter ($7/mo) | `render.yaml` blueprint; set `DATABASE_URL`, `ANTHROPIC_API_KEY`, `CORS_ORIGINS` |
-| Web + widget | Vercel (Hobby) | Root directory `apps/web`; set `NEXT_PUBLIC_API_URL` to the Render URL |
+| Database | Neon (free) | Region next to the API (Frankfurt). The schema and `vector` extension are created on startup. |
+| API | Vercel (Hobby), Python runtime | Root directory `services/api` (FastAPI auto-detected from `app/main.py`; `vercel.json` pins region `fra1`). Env: `DATABASE_URL`, `ANTHROPIC_API_KEY`, `DEMO_ADMIN_TOKEN`. |
+| Web + widget | Vercel (Hobby), Next.js | Root directory `apps/web`. Env: `NEXT_PUBLIC_API_URL` = the API project's URL. |
 
-Seed the production demo once: `docker compose run --rm -e DATABASE_URL="<neon-url>" api python -m scripts.seed_demo`.
+Seed the production demo once: `docker run --rm --env-file .env.production <api-image> python -m scripts.seed_demo`.
+The same Docker image also runs on any container host (`render.yaml` is included for Render).
 
 LLM spend is capped by `DAILY_BUDGET_USD` (default $2/day). The demo runs on `claude-haiku-5-5`; set `LLM_MODEL=claude-opus-5-5` (with `LLM_PRICE_IN=4`,
 `LLM_PRICE_OUT=20`) for the strongest model at about 40× the cost per answer.

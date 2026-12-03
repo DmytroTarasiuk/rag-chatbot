@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .db import close_pool, open_pool, pool
+from .db import close_pool, ensure_pool, open_pool, pool
 from .rag import models
 from .routes import chat, console
 
@@ -14,28 +14,11 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("api")
 
 
-async def _cleanup_expired_sandboxes() -> None:
-    while True:
-        try:
-            async with pool().connection() as conn:
-                cur = await conn.execute(
-                    "DELETE FROM workspaces WHERE is_sandbox AND expires_at < now() RETURNING id"
-                )
-                deleted = len(await cur.fetchall())
-            if deleted:
-                log.info("deleted %d expired sandbox workspaces", deleted)
-        except Exception:  # noqa: BLE001 - keep the loop alive
-            log.exception("sandbox cleanup failed")
-        await asyncio.sleep(1800)
-
-
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await open_pool()
     await asyncio.to_thread(models.warm_up)
-    cleanup = asyncio.create_task(_cleanup_expired_sandboxes())
     yield
-    cleanup.cancel()
     await close_pool()
 
 
@@ -46,6 +29,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def _ensure_db(request, call_next):
+    await ensure_pool()
+    return await call_next(request)
+
+
 app.include_router(chat.router)
 app.include_router(console.router)
 

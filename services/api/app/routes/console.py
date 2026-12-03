@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from ..config import get_settings
@@ -27,6 +27,8 @@ async def create_workspace(body: CreateWorkspace, request: Request):
     expires = datetime.now(UTC) + timedelta(hours=s.sandbox_ttl_hours)
     bot_key, admin_token = new_token("bot"), new_token("adm")
     async with pool().connection() as conn:
+        # Opportunistic cleanup: no long-running scheduler is needed (works on serverless too).
+        await conn.execute("DELETE FROM workspaces WHERE is_sandbox AND expires_at < now()")
         cur = await conn.execute(
             """INSERT INTO workspaces (name, bot_key, admin_token, is_sandbox, expires_at)
                VALUES (%s, %s, %s, true, %s) RETURNING id::text""",
@@ -85,8 +87,8 @@ async def _check_doc_quota(ws: dict, adding: int = 1) -> None:
         raise HTTPException(400, f"Sandbox limit is {get_settings().max_docs_per_sandbox} documents.")
 
 
-@router.post("/{workspace_id}/documents", status_code=202)
-async def upload_document(file: UploadFile, background: BackgroundTasks, ws: dict = Depends(require_admin)):
+@router.post("/{workspace_id}/documents", status_code=201)
+async def upload_document(file: UploadFile, ws: dict = Depends(require_admin)):
     s = get_settings()
     name = file.filename or "upload"
     ext = "." + name.rsplit(".", 1)[-1].lower() if "." in name else ""
@@ -99,8 +101,9 @@ async def upload_document(file: UploadFile, background: BackgroundTasks, ws: dic
     doc_id = await create_document(ws["id"], name, "file", None, checksum(data))
     if doc_id is None:
         raise HTTPException(409, "This file is already in the knowledge base.")
-    background.add_task(ingest_file, ws["id"], doc_id, name, data)
-    return {"id": doc_id, "status": "processing"}
+    # Ingest inside the request: serverless platforms don't guarantee work after the response is sent.
+    await ingest_file(ws["id"], doc_id, name, data)
+    return {"id": doc_id}
 
 
 class CrawlRequest(BaseModel):
@@ -108,13 +111,15 @@ class CrawlRequest(BaseModel):
     max_pages: int | None = Field(default=None, ge=1, le=50)
 
 
-async def _crawl_and_ingest(workspace_id: str, url: str, max_pages: int) -> None:
-    for page_url, html in await crawler.crawl(url, max_pages):
+async def _crawl_and_ingest(workspace_id: str, url: str, max_pages: int) -> int:
+    pages = await crawler.crawl(url, max_pages)
+    for page_url, html in pages:
         await ingest_html_page(workspace_id, page_url, html)
+    return len(pages)
 
 
-@router.post("/{workspace_id}/crawl", status_code=202)
-async def crawl_site(body: CrawlRequest, background: BackgroundTasks, ws: dict = Depends(require_admin)):
+@router.post("/{workspace_id}/crawl")
+async def crawl_site(body: CrawlRequest, ws: dict = Depends(require_admin)):
     s = get_settings()
     try:
         await crawler.assert_public_url(body.url)
@@ -126,8 +131,8 @@ async def crawl_site(body: CrawlRequest, background: BackgroundTasks, ws: dict =
         async with pool().connection() as conn:
             cur = await conn.execute("SELECT count(*) AS n FROM documents WHERE workspace_id = %s", (ws["id"],))
             max_pages = min(max_pages, s.max_docs_per_sandbox - (await cur.fetchone())["n"])
-    background.add_task(_crawl_and_ingest, ws["id"], body.url, max_pages)
-    return {"status": "crawling", "max_pages": max_pages}
+    pages = await _crawl_and_ingest(ws["id"], body.url, max_pages)
+    return {"pages": pages}
 
 
 @router.delete("/{workspace_id}/documents/{document_id}")

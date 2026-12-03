@@ -164,14 +164,7 @@ function Knowledge({ ws, onChange, goPlay }: { ws: Workspace; onChange: () => vo
     load();
   }, [load]);
 
-  // Poll while anything is still processing (or a crawl may still be adding pages).
-  const [pollUntil, setPollUntil] = useState(0);
-  useEffect(() => {
-    const processing = docs.some((d) => d.status === "processing");
-    if (!processing && Date.now() > pollUntil) return;
-    const t = setTimeout(() => { load(); onChange(); }, 2000);
-    return () => clearTimeout(t);
-  }, [docs, pollUntil, load, onChange]);
+  const [crawling, setCrawling] = useState(false);
 
   async function upload(files: FileList | null) {
     if (!files?.length) return;
@@ -189,16 +182,24 @@ function Knowledge({ ws, onChange, goPlay }: { ws: Workspace; onChange: () => vo
     setUploading(false);
     if (fileInput.current) fileInput.current.value = "";
     load();
+    onChange();
   }
 
   async function crawl() {
     setError(null);
+    setCrawling(true);
     try {
-      await adminFetch(ws, "/crawl", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url }) });
-      setUrl("");
-      setPollUntil(Date.now() + 60_000);
+      const r = await adminFetch<{ pages: number }>(ws, "/crawl", {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url }),
+      });
+      if (r.pages === 0) setError("No readable pages found at that URL.");
+      else setUrl("");
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setCrawling(false);
+      load();
+      onChange();
     }
   }
 
@@ -219,8 +220,8 @@ function Knowledge({ ws, onChange, goPlay }: { ws: Workspace; onChange: () => vo
           onClick={() => fileInput.current?.click()}
           className="cursor-pointer rounded-2xl border-2 border-dashed border-gray-300 bg-white p-8 text-center hover:border-gray-400"
         >
-          <div className="font-semibold">{uploading ? "Uploading…" : "Drop files here or click to upload"}</div>
-          <div className="mt-1 text-xs text-gray-500">PDF, DOCX, MD, TXT, CSV, HTML · up to 10 MB each</div>
+          <div className="font-semibold">{uploading ? "Uploading and indexing…" : "Drop files here or click to upload"}</div>
+          <div className="mt-1 text-xs text-gray-500">PDF, DOCX, MD, TXT, CSV, HTML · up to 4 MB each</div>
           <input ref={fileInput} type="file" multiple hidden accept=".pdf,.docx,.md,.markdown,.txt,.csv,.html,.htm" onChange={(e) => upload(e.target.files)} />
         </div>
         <form className="rounded-2xl border border-gray-200 bg-white p-4" onSubmit={(e) => { e.preventDefault(); crawl(); }}>
@@ -229,7 +230,9 @@ function Knowledge({ ws, onChange, goPlay }: { ws: Workspace; onChange: () => vo
           <div className="mt-3 flex gap-2">
             <input value={url} onChange={(e) => setUrl(e.target.value)} type="url" required placeholder="https://example.com/help/"
               className="flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm" />
-            <button className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white">Crawl</button>
+            <button disabled={crawling} className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+              {crawling ? "Crawling…" : "Crawl"}
+            </button>
           </div>
         </form>
         {error && <p className="text-sm text-red-600">{error}</p>}

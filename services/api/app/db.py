@@ -1,3 +1,4 @@
+import asyncio
 from pathlib import Path
 
 from pgvector.psycopg import register_vector_async
@@ -7,6 +8,7 @@ from psycopg_pool import AsyncConnectionPool
 from .config import get_settings
 
 _pool: AsyncConnectionPool | None = None
+_open_lock = asyncio.Lock()
 
 
 async def _configure(conn) -> None:
@@ -35,9 +37,19 @@ async def open_pool() -> AsyncConnectionPool:
     return _pool
 
 
+async def ensure_pool() -> None:
+    """Open the pool on first use if the lifespan hook didn't run (e.g. some serverless previews)."""
+    if _pool is None:
+        async with _open_lock:
+            if _pool is None:
+                await open_pool()
+
+
 async def close_pool() -> None:
+    global _pool
     if _pool is not None:
         await _pool.close()
+        _pool = None
 
 
 def pool() -> AsyncConnectionPool:

@@ -122,7 +122,7 @@ export default function Home() {
           </div>
           <p className="mt-12 text-sm text-gray-500">
             Stack: Python · FastAPI · PostgreSQL + pgvector · Claude (Anthropic) · fastembed / Voyage AI · Next.js · TypeScript ·
-            Tailwind · Docker · Vercel + Render + Neon.
+            Tailwind · Docker · Vercel + Neon.
           </p>
         </div>
       </section>
