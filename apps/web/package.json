@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "prebuild": "npm --prefix ../widget ci && npm --prefix ../widget run build"
+    "prebuild": "npm --prefix ../widget ci --include=dev && npm --prefix ../widget run build"
   },
   "dependencies": {
     "next": "16.5.0",
