@@ -3,7 +3,7 @@
 An AI support assistant that answers **only** from your documents, links every claim to the exact passage it came from,
 **refuses and hands off to a human** when the answer isn't in the docs, and drops onto any website with one `<script>` tag.
 
-**Live demo:** _coming soon_ · **Try it on your own PDF:** _/console_ · **Widget on a mock website:** _/demo_
+**Live demo:** [groundwork-rag-three.vercel.app](https://groundwork-rag-three.vercel.app) · **Try it on your own PDF:** [/console](https://groundwork-rag-three.vercel.app/console) · **Widget on a mock website:** [/demo](https://groundwork-rag-three.vercel.app/demo) · **API docs:** [/docs](https://groundwork-api-tau.vercel.app/docs)
 
 > The demo company "Quillmate" and its help center are fictional, written for this project.
 
@@ -64,7 +64,7 @@ flowchart LR
     W[Widget<br/>any website]
     C[Console + demo<br/>Next.js on Vercel]
   end
-  subgraph API[FastAPI on Render]
+  subgraph API[FastAPI on Vercel Functions]
     I[Ingest<br/>parse → chunk → embed]
     R[Retrieve<br/>vector ∥ keyword → RRF]
     RR[Rerank<br/>cross-encoder]

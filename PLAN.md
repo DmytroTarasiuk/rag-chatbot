@@ -157,7 +157,7 @@ Rule: **get the eval numbers first, then polish the UI.** The numbers are what s
 
 ## 8. Progress (2026-12-03)
 
-Decisions: Anthropic (Claude) for generation · Vercel + Render + Neon · demo niche: fictional SaaS help center ("Quillmate").
+Decisions: Anthropic (Claude Haiku 5.5) for generation · $0 hosting without a card: Vercel (web + API as a Python function) + Neon · demo niche: fictional SaaS help center ("Quillmate").
 
 Done:
 - [x] Week 1 core: ingestion (PDF/DOCX/MD/TXT/CSV/HTML + crawler with SSRF guard), heading-aware chunking, pgvector + FTS hybrid
@@ -168,6 +168,7 @@ Done:
 - [x] Week 3 partly: Dockerfile, docker-compose, render.yaml, CI (lint, tests, retrieval-quality gate), README, docs/decisions.md
 
 Next:
-- [ ] Add ANTHROPIC_API_KEY, run `evals/run.py --full`, put end-to-end numbers on the landing page and README
-- [ ] Create Neon, Render and Vercel projects (the user creates the accounts), deploy, seed the production demo
+- [x] End-to-end evals on Haiku (95% accuracy, 100% refusals) on the landing page and README
+- [x] Live: web https://groundwork-rag-three.vercel.app · API https://groundwork-api-tau.vercel.app (Neon seeded)
+- [ ] Reset the Neon password (it was pasted in chat), update DATABASE_URL in Vercel and .env.production
 - [ ] Record a 2-minute Loom walkthrough, take screenshots, publish the Upwork portfolio item and Project Catalog offer
